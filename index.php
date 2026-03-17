@@ -38,42 +38,57 @@
         <span class="badge bg-secondary"><?php echo date('d/m/Y'); ?></span>
     </header>
 
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card bg-primary text-white mb-4">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6>Procuras do Mês</h6>
-                        <h3>24</h3>
-                    </div>
-                    <i class="bi bi-graph-up-arrow fs-1"></i>
+<?php
+// Consultas para o Dashboard
+// 1. Total de Procuras no mês atual
+$stmtP = $pdo->query("SELECT COUNT(*) FROM procuras WHERE MONTH(data_registro) = MONTH(NOW()) AND YEAR(data_registro) = YEAR(NOW())");
+$procurasMes = $stmtP->fetchColumn();
+
+// 2. Contratos Fechados no mês
+$stmtC = $pdo->query("SELECT COUNT(*) FROM procuras WHERE status_negocio = 'Fechado' AND MONTH(data_registro) = MONTH(NOW())");
+$contratosFechados = $stmtC->fetchColumn();
+
+// 3. Follow-ups (Status 'Em Aberto')
+$stmtF = $pdo->query("SELECT COUNT(*) FROM procuras WHERE status_negocio = 'Em Aberto'");
+$followUps = $stmtF->fetchColumn();
+?>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white mb-4 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Procuras do Mês</h6>
+                    <h3><?= str_pad($procurasMes, 2, "0", STR_PAD_LEFT); ?></h3>
                 </div>
+                <i class="bi bi-graph-up-arrow fs-1"></i>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-success text-white mb-4">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6>Contratos Fechados</h6>
-                        <h3>12</h3>
-                    </div>
-                    <i class="bi bi-check-circle fs-1"></i>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white mb-4 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Contratos Fechados</h6>
+                    <h3><?= str_pad($contratosFechados, 2, "0", STR_PAD_LEFT); ?></h3>
                 </div>
+                <i class="bi bi-check-circle fs-1"></i>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-warning text-dark mb-4">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6>Follow-ups (Hoje)</h6>
-                        <h3>05</h3>
-                    </div>
-                    <i class="bi bi-bell fs-1"></i>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark mb-4 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Follow-ups (Total)</h6>
+                    <h3><?= str_pad($followUps, 2, "0", STR_PAD_LEFT); ?></h3>
                 </div>
+                <i class="bi bi-bell fs-1"></i>
             </div>
         </div>
     </div>
 </div>
-
 </body>
 </html>
