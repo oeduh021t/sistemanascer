@@ -191,6 +191,11 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <label class="form-label">Relato do Atendimento (Histórico)</label>
                             <textarea name="historico_conversa" class="form-control" rows="4" placeholder="Ex: Chorou desconto para manter valor de 2025..."></textarea>
                         </div>
+
+<div class="mb-3">
+    <label class="form-label fw-bold">Data para Próximo Contato (Follow-up)</label>
+    <input type="date" name="data_retorno" class="form-control">
+</div>
                     </div> </div> <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-success px-4">Salvar Atendimento</button>

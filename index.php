@@ -49,7 +49,9 @@ $stmtC = $pdo->query("SELECT COUNT(*) FROM procuras WHERE status_negocio = 'Fech
 $contratosFechados = $stmtC->fetchColumn();
 
 // 3. Follow-ups (Status 'Em Aberto')
-$stmtF = $pdo->query("SELECT COUNT(*) FROM procuras WHERE status_negocio = 'Em Aberto'");
+$stmtF = $pdo->query("SELECT COUNT(*) FROM procuras 
+                      WHERE status_negocio = 'Em Aberto' 
+                      AND data_retorno <= CURDATE()");
 $followUps = $stmtF->fetchColumn();
 ?>
 
