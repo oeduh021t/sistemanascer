@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# Arquivo que guarda o número da versão
+VERSION_FILE=".version_counter"
+
+# Se o arquivo não existir, começa na versão 1.0
+if [ ! -f $VERSION_FILE ]; then
+    echo "1.0" > $VERSION_FILE
+fi
+
+# Lê a versão atual
+CURRENT_VERSION=$(cat $VERSION_FILE)
+
+# Pede a descrição para o usuário
+echo "SISTEMA DE MATERNIDADE - GIT AUTO-COMMIT"
+echo "Versão Atual: $CURRENT_VERSION"
+echo "----------------------------------------"
+read -p "Digite a descrição das alterações: " DESC
+
+# Executa os comandos do Git
+git add .
+git commit -m "Versão $CURRENT_VERSION: $DESC"
+
+# Lógica para incrementar a versão (ex: 1.1 -> 1.2)
+# Usando 'bc' para calcular decimais
+NEXT_VERSION=$(echo "$CURRENT_VERSION + 0.1" | bc)
+echo $NEXT_VERSION > $VERSION_FILE
+
+echo "----------------------------------------"
+echo "Feito! Versão $CURRENT_VERSION salva localmente."
+echo "Próxima chamada será a Versão $NEXT_VERSION."
