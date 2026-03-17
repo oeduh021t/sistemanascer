@@ -1,5 +1,5 @@
-<?php 
-include 'conexao.php'; 
+<?php
+include 'conexao.php';
 
 $id = isset($_GET['id']) ? $_GET['id'] : 0;
 
@@ -23,8 +23,10 @@ if (!$p) {
         body { display: flex; min-height: 100vh; background-color: #f4f7f6; margin: 0; }
         .sidebar { width: 250px; background: #2c3e50; color: white; position: fixed; height: 100%; }
         .sidebar a { color: #bdc3c7; text-decoration: none; padding: 15px 20px; display: block; }
-        .content { flex: 1; margin-left: 250px; padding: 30px; }
-        .historico-box { background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #3498db; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; color: white; border-left: 4px solid #3498db; }
+        .content { flex: 1; margin-left: 250px; padding: 30px; width: calc(100% - 250px); }
+        .card-header { font-weight: bold; }
+        .historico-box { background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #3498db; min-height: 150px; }
     </style>
 </head>
 <body>
@@ -37,12 +39,27 @@ if (!$p) {
     <hr>
     <a href="index.php"><i class="bi bi-speedometer2"></i> Dashboard</a>
     <a href="procuras.php" class="active"><i class="bi bi-person-search"></i> Registro de Procuras</a>
-    <a href="#"><i class="bi bi-file-earmark-text"></i> Contratos</a>
 </div>
 
 <div class="content">
-    <div class="mb-4">
+    <?php if (isset($_GET['msg']) && $_GET['msg'] == 'atualizado'): ?>
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Sucesso!</strong> As informações foram atualizadas.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
+
+    <div class="mb-4 d-flex justify-content-between align-items-center">
         <a href="procuras.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar para Lista</a>
+        <div class="gap-2 d-flex">
+            <button class="btn btn-warning btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalEditar">
+                <i class="bi bi-pencil-square"></i> Editar Informações
+            </button>
+            <a href="gerar_contrato.php?id=<?= $p['id'] ?>" class="btn btn-success btn-sm fw-bold shadow-sm">
+                <i class="bi bi-file-earmark-check"></i> Fechar Contrato
+            </a>
+        </div>
     </div>
 
     <div class="row">
@@ -50,59 +67,120 @@ if (!$p) {
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-dark text-white">Dados da Paciente</div>
                 <div class="card-body">
-                    <p><strong>Nome:</strong> <?= $p['nome_paciente'] ?></p>
-                    <p><strong>Telefone:</strong> <?= $p['telefone'] ?></p>
-                    <p><strong>Semanas:</strong> <?= $p['semanas_gestacao'] ?> sem.</p>
-                    <p><strong>Médico:</strong> <?= $p['medico_prenatal'] ?></p>
-                    <p><strong>Origem:</strong> <?= $p['origem_contato'] ?></p>
-                    <hr>
-                    <p><strong>Status Atual:</strong> 
+                    <p class="mb-2"><strong>Nome:</strong> <?= $p['nome_paciente'] ?></p>
+                    <p class="mb-2"><strong>CPF:</strong> <?= $p['cpf'] ?: '---' ?></p>
+                    <p class="mb-2"><strong>Telefone:</strong> <?= $p['telefone'] ?></p>
+                    <p class="mb-2"><strong>Status:</strong> 
                         <span class="badge bg-<?= ($p['status_negocio'] == 'Fechado') ? 'success' : 'warning text-dark' ?>">
                             <?= $p['status_negocio'] ?>
                         </span>
+                    </p>
+                    <hr>
+                    <p class="mb-0 text-danger fw-bold">
+                        <i class="bi bi-calendar-event"></i> Follow-up: 
+                        <?= $p['data_retorno'] ? date('d/m/Y', strtotime($p['data_retorno'])) : 'Não agendado' ?>
                     </p>
                 </div>
             </div>
         </div>
 
         <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">Histórico do Atendimento</div>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">Histórico de Conversas</div>
                 <div class="card-body">
-                    <div class="historico-box shadow-sm">
-                        <h6><i class="bi bi-clock-history"></i> Registrado em: <?= date('d/m/Y H:i', strtotime($p['data_registro'])) ?></h6>
-                        <hr>
-                        <p style="white-space: pre-wrap; line-height: 1.6; font-size: 1.1rem;">
-                            <?= htmlspecialchars($p['historico_conversa']) ?>
-                        </p>
+                    <div class="historico-box shadow-sm mb-3">
+                        <p style="white-space: pre-wrap; line-height: 1.5;"><?= htmlspecialchars($p['historico_conversa']) ?></p>
+                    </div>
+
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-secondary"><i class="bi bi-plus-circle"></i> Registrar Nova Interação</h6>
+                            <form action="adicionar_historico.php" method="POST">
+                                <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                                <textarea name="nova_anotacao" class="form-control mb-2" rows="3" placeholder="O que foi conversado agora? (Ligação, WhatsApp...)" required></textarea>
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-primary btn-sm px-4">Salvar Anotação</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
-            </div>
-            
-<div class="card shadow-sm mt-4">
-    <div class="card-header bg-secondary text-white">
-        <i class="bi bi-plus-circle"></i> Registrar Nova Interação (Ligação, WhatsApp, Visita)
-    </div>
-    <div class="card-body">
-        <form action="adicionar_historico.php" method="POST">
-            <input type="hidden" name="id" value="<?= $p['id'] ?>">
-            <div class="mb-3">
-                <textarea name="nova_anotacao" class="form-control" rows="3" placeholder="Ex: Ligou perguntando sobre a disponibilidade de anestesia para o mês de Maio..." required></textarea>
-            </div>
-            <div class="text-end">
-                <button type="submit" class="btn btn-primary">Adicionar ao Histórico</button>
-            </div>
-        </form>
-    </div>
-</div>
- 
-            <div class="mt-4 text-end">
-		 <a href="editar_procura.php?id=<?= $p['id'] ?>" class="btn btn-warning"><i class="bi bi-pencil"></i> Editar Informações</a>
-                <a href="gerar_contrato.php?id=<?= $p['id'] ?>" class="btn btn-success">Fechar Contrato</a>
             </div>
         </div>
     </div>
 </div>
 
+<div class="modal fade" id="modalEditar" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square"></i> Editar Cadastro Integral</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="atualizar_procura.php" method="POST">
+                <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">Nome da Paciente</label>
+                            <input type="text" name="nome_paciente" class="form-control" value="<?= $p['nome_paciente'] ?>" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">CPF</label>
+                            <input type="text" name="cpf" class="form-control" value="<?= $p['cpf'] ?>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Telefone</label>
+                            <input type="text" name="telefone" class="form-control" value="<?= $p['telefone'] ?>" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Médico Pré-Natal</label>
+                            <input type="text" name="medico_prenatal" class="form-control" value="<?= $p['medico_prenatal'] ?>">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select name="status_negocio" class="form-select">
+                                <option value="Em Aberto" <?= $p['status_negocio'] == 'Em Aberto' ? 'selected' : '' ?>>Em Aberto</option>
+                                <option value="Fechado" <?= $p['status_negocio'] == 'Fechado' ? 'selected' : '' ?>>Fechado</option>
+                                <option value="Perdido" <?= $p['status_negocio'] == 'Perdido' ? 'selected' : '' ?>>Perdido</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Semanas</label>
+                            <input type="number" name="semanas_gestacao" class="form-control" value="<?= $p['semanas_gestacao'] ?>">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-danger">Data Retorno (Follow-up)</label>
+                            <input type="date" name="data_retorno" class="form-control" value="<?= $p['data_retorno'] ?>">
+                        </div>
+                        <hr>
+                        <div class="col-md-4">
+                            <label class="form-label">Estado Civil</label>
+                            <input type="text" name="estado_civil" class="form-control" value="<?= $p['estado_civil'] ?>">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Profissão</label>
+                            <input type="text" name="profissao" class="form-control" value="<?= $p['profissao'] ?>">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">RG</label>
+                            <input type="text" name="rg" class="form-control" value="<?= $p['rg'] ?>">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Endereço Completo</label>
+                            <input type="text" name="endereco" class="form-control" value="<?= $p['endereco'] ?>">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning fw-bold px-4">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
