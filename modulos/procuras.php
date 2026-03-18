@@ -67,7 +67,7 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <span class="badge bg-<?= $cor ?>"><?= $row['status_negocio'] ?></span>
                         </td>
                         <td class="text-center">
-                          <a href="detalhes_procura.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-outline-info">
+                          <a href="index.php?p=detalhes_procura&id=<?= $row['id'] ?>" class="btn btn-sm btn-outline-info">
                             <i class="bi bi-eye"></i> Detalhes
                           </a>
                         </td>
