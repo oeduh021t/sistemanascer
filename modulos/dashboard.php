@@ -91,9 +91,10 @@ $listaFollow = $stmtListaFollow->fetchAll(PDO::FETCH_ASSOC);
                                         </span>
                                     </td>
                                     <td class="text-end">
-                                        <a href="detalhes_procura.php?id=<?= $f['id'] ?>" class="btn btn-sm btn-outline-primary">
-                                            Ver Detalhes
-                                        </a>
+                                        
+				    <a href="index.php?p=detalhes_procura&id=<?= $f['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                       Ver Detalhes
+                                    </a>                                   
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

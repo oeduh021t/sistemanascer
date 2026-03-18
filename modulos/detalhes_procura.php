@@ -1,6 +1,5 @@
 <?php
-include 'conexao.php';
-
+// O index.php já incluiu a conexao.php, então não precisamos repetir aqui.
 $id = isset($_GET['id']) ? $_GET['id'] : 0;
 
 // 1. Busca dados da paciente
@@ -9,7 +8,10 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([':id' => $id]);
 $p = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$p) { die("Registro não encontrado."); }
+if (!$p) { 
+    echo "<div class='alert alert-danger'>Registro não encontrado.</div>";
+    return; // Encerra apenas este módulo, mantendo a sidebar visível
+}
 
 // 2. BUSCA O HISTÓRICO NA TABELA NOVA
 $sql_hist = "SELECT * FROM historico_atendimentos WHERE procura_id = :id ORDER BY data_registro DESC";
@@ -17,40 +19,15 @@ $stmt_hist = $pdo->prepare($sql_hist);
 $stmt_hist->execute([':id' => $id]);
 $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Detalhes - <?= htmlspecialchars($p['nome_paciente']) ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <style>
-        body { display: flex; min-height: 100vh; background-color: #f4f7f6; margin: 0; }
-        .sidebar { width: 250px; background: #2c3e50; color: white; position: fixed; height: 100%; }
-        .sidebar a { color: #bdc3c7; text-decoration: none; padding: 15px 20px; display: block; }
-        .sidebar a:hover, .sidebar a.active { background: #34495e; color: white; border-left: 4px solid #3498db; }
-        .content { flex: 1; margin-left: 250px; padding: 30px; width: calc(100% - 250px); }
-        .card-header { font-weight: bold; }
-        .historico-timeline { max-height: 400px; overflow-y: auto; padding-right: 10px; }
-        /* Scrollbar estilizada para TI Analyst */
-        .historico-timeline::-webkit-scrollbar { width: 6px; }
-        .historico-timeline::-webkit-scrollbar-thumb { background-color: #3498db; border-radius: 10px; }
-    </style>
-</head>
-<body>
 
-<div class="sidebar shadow">
-    <div class="p-4 text-center">
-        <h4>HMDL</h4>
-        <small>Sistema Maternidade</small>
-    </div>
-    <hr>
-    <a href="index.php"><i class="bi bi-speedometer2"></i> Dashboard</a>
-    <a href="procuras.php" class="active"><i class="bi bi-person-search"></i> Registro de Procuras</a>
-   <a href="agenda.php"><i class="bi bi-calendar-event"></i> Agenda do Dia</a>
-</div>
+<style>
+    .card-header { font-weight: bold; }
+    .historico-timeline { max-height: 400px; overflow-y: auto; padding-right: 10px; }
+    .historico-timeline::-webkit-scrollbar { width: 6px; }
+    .historico-timeline::-webkit-scrollbar-thumb { background-color: #3498db; border-radius: 10px; }
+</style>
 
-<div class="content">
+<div class="container-fluid">
     <?php if (isset($_GET['msg']) && $_GET['msg'] == 'atualizado'): ?>
         <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>
@@ -60,7 +37,7 @@ $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
     <?php endif; ?>
 
     <div class="mb-4 d-flex justify-content-between align-items-center">
-        <a href="procuras.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar para Lista</a>
+        <a href="index.php?p=procuras" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Voltar para Lista</a>
         <div class="gap-2 d-flex">
             <button class="btn btn-warning btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalEditar">
                 <i class="bi bi-pencil-square"></i> Editar Informações
@@ -76,9 +53,9 @@ $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-dark text-white">Dados da Paciente</div>
                 <div class="card-body">
-                    <p class="mb-2"><strong>Nome:</strong> <?= $p['nome_paciente'] ?></p>
+                    <p class="mb-2"><strong>Nome:</strong> <?= htmlspecialchars($p['nome_paciente']) ?></p>
                     <p class="mb-2"><strong>CPF:</strong> <?= $p['cpf'] ?: '---' ?></p>
-                    <p class="mb-2"><strong>Telefone:</strong> <?= $p['telefone'] ?></p>
+                    <p class="mb-2"><strong>Telefone:</strong> <?= htmlspecialchars($p['telefone']) ?></p>
                     <p class="mb-2"><strong>Status:</strong>
                         <span class="badge bg-<?= ($p['status_negocio'] == 'Fechado') ? 'success' : 'warning text-dark' ?>">
                             <?= $p['status_negocio'] ?>
@@ -120,9 +97,9 @@ $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
                     </div>
 
                     <hr>
-                    <form action="adicionar_historico.php" method="POST">
+                    <form action="modulos/adicionar_historico.php" method="POST">
                          <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                         <textarea name="nova_anotacao" class="form-control mb-2" rows="3" required placeholder="Registrar nova interação (Ligação, WhatsApp, Visita)..."></textarea>
+                         <textarea name="nova_anotacao" class="form-control mb-2" rows="3" required placeholder="Registrar nova interação..."></textarea>
                          <div class="text-end">
                             <button type="submit" class="btn btn-primary btn-sm px-4">Salvar Anotação</button>
                          </div>
@@ -203,7 +180,3 @@ $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
