@@ -70,46 +70,55 @@ $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
 
-        <div class="col-md-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">
-                    <i class="bi bi-chat-left-text me-2"></i> Linha do Tempo de Atendimento
-                </div>
-                <div class="card-body">
-                    <div class="historico-timeline">
-                        <?php if (empty($historicos)): ?>
-                            <p class="text-muted italic text-center py-3">Nenhuma interação registrada.</p>
-                        <?php else: ?>
-                            <?php foreach ($historicos as $h): ?>
-                                <div class="mb-3 p-3 border-start border-4 border-primary bg-light rounded shadow-sm">
-                                    <div class="d-flex justify-content-between mb-1">
-                                        <small class="text-primary fw-bold">
-                                            <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($h['data_registro'])) ?>
-                                        </small>
-                                        <small class="text-muted">
-                                            <i class="bi bi-clock"></i> <?= date('H:i', strtotime($h['data_registro'])) ?>
-                                        </small>
-                                    </div>
-                                    <p class="mb-0" style="white-space: pre-wrap;"><?= htmlspecialchars($h['mensagem']) ?></p>
+<div class="col-md-8">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <i class="bi bi-chat-left-text me-2"></i> Linha do Tempo de Atendimento
+        </div>
+        <div class="card-body">
+            <div class="historico-timeline">
+                <?php if (empty($historicos)): ?>
+                    <p class="text-muted italic text-center py-3">Nenhuma interação registrada.</p>
+                <?php else: ?>
+                    <?php foreach ($historicos as $h): ?>
+                        <div class="mb-3 p-3 border-start border-4 border-primary bg-light rounded shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-dark small">
+                                    <i class="bi bi-person-badge text-primary me-1"></i> 
+                                    <?= htmlspecialchars($h['usuario_nome'] ?? 'Sistema') ?>
+                                </span>
+                                
+                                <div class="text-end">
+                                    <small class="text-primary fw-bold me-2">
+                                        <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($h['data_registro'])) ?>
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> <?= date('H:i', strtotime($h['data_registro'])) ?>
+                                    </small>
                                 </div>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </div>
-
-                    <hr>
-                    <form action="modulos/adicionar_historico.php" method="POST">
-                         <input type="hidden" name="id" value="<?= $p['id'] ?>">
-                         <textarea name="nova_anotacao" class="form-control mb-2" rows="3" required placeholder="Registrar nova interação..."></textarea>
-                         <div class="text-end">
-                            <button type="submit" class="btn btn-primary btn-sm px-4">Salvar Anotação</button>
-                         </div>
-                    </form>
-                </div>
+                            </div>
+                            <p class="mb-0 text-secondary" style="white-space: pre-wrap; font-size: 0.95rem;"><?= htmlspecialchars($h['mensagem']) ?></p>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
+
+            <hr>
+            <form action="modulos/adicionar_historico.php" method="POST">
+                <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                <input type="hidden" name="usuario_nome" value="<?= $_SESSION['nome'] ?>">
+                
+                <textarea name="nova_anotacao" class="form-control mb-2 shadow-sm" rows="3" required placeholder="Registrar nova interação..."></textarea>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted italic">Registrando como: <strong><?= $_SESSION['nome'] ?></strong></small>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 shadow-sm">
+                        <i class="bi bi-send-fill me-1"></i> Salvar Anotação
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-
 <div class="modal fade" id="modalEditar" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0">

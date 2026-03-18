@@ -225,23 +225,39 @@ function exibir($valor) {
         <div class="modal-content border-0 shadow-lg">
             <form action="modulos/salvar_historico.php" method="POST">
                 <input type="hidden" name="procura_id" value="<?= $id ?>">
+                
                 <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Registrar Atendimento</h5>
+                    <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i> Registrar Atendimento</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
+
+                <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Atendente / Usuário</label>
-                        <input type="text" name="usuario_nome" class="form-control" required value="<?= $_SESSION['nome'] ?? '' ?>" placeholder="Seu nome">
+                        <label class="form-label fw-bold small text-muted">Registrado por:</label>
+                        <div class="p-2 bg-light border rounded d-flex align-items-center">
+                            <i class="bi bi-person-check-fill me-2 text-primary fs-5"></i>
+                            <span class="fw-bold text-dark"><?= $_SESSION['nome'] ?></span>
+                        </div>
+                        <input type="hidden" name="usuario_nome" value="<?= $_SESSION['nome'] ?>">
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Descrição da Interação</label>
-                        <textarea name="mensagem" class="form-control" rows="5" required placeholder="O que foi conversado?"></textarea>
+                        <textarea 
+                            name="mensagem" 
+                            class="form-control border-primary-subtle" 
+                            rows="5" 
+                            required 
+                            placeholder="Descreva detalhadamente o que foi conversado ou realizado com a paciente..."
+                        ></textarea>
                     </div>
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary px-4">Salvar no Prontuário</button>
+
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                        <i class="bi bi-save me-1"></i> Salvar no Prontuário
+                    </button>
                 </div>
             </form>
         </div>
