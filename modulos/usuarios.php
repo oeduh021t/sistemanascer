@@ -17,6 +17,19 @@ $usuarios = $pdo->query("SELECT id, nome, usuario, perfil FROM usuarios ORDER BY
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2><i class="bi bi-people-fill text-primary"></i> Usuários do Sistema</h2>
+<?php if (isset($_GET['erro']) && $_GET['erro'] == 'autoexclusao'): ?>
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-octagon-fill"></i> <strong>Ação bloqueada:</strong> Você não pode remover seu próprio usuário logado.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['msg']) && $_GET['msg'] == 'removido'): ?>
+    <div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-trash-fill text-danger"></i> Usuário removido do sistema com sucesso.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
         <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovoUsuario">
             <i class="bi bi-person-plus"></i> Novo Usuário
         </button>
