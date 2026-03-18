@@ -45,9 +45,8 @@ function exibir($valor) {
     </ul>
 
     <div class="tab-content card shadow-sm border-0 p-4" id="pacienteTabContent">
-        
+
         <div class="tab-pane fade show active" id="dados" role="tabpanel">
-            
             <h5 class="text-primary mb-3"><i class="bi bi-person-vcard"></i> Identificação e Profissional</h5>
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
@@ -117,51 +116,107 @@ function exibir($valor) {
             </div>
         </div>
 
-<div class="tab-pane fade" id="historico" role="tabpanel">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="mb-0 text-primary"><i class="bi bi-clock-history"></i> Linha do Tempo de Atendimento</h5>
-        <button class="btn btn-sm btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovoHistorico">
-            <i class="bi bi-plus-lg"></i> Novo Registro
-        </button>
-    </div>
+        <div class="tab-pane fade" id="historico" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0 text-primary"><i class="bi bi-clock-history"></i> Linha do Tempo de Atendimento</h5>
+                <button class="btn btn-sm btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovoHistorico">
+                    <i class="bi bi-plus-lg"></i> Novo Registro
+                </button>
+            </div>
 
-    <div class="timeline-scroll p-2" style="max-height: 600px; overflow-y: auto;">
-        <?php
-        // Busca os registros da tabela que você já tem
-        $stmtHist = $pdo->prepare("SELECT * FROM historico_atendimentos WHERE procura_id = :pid ORDER BY data_registro DESC");
-        $stmtHist->execute([':pid' => $id]);
-        $historicos = $stmtHist->fetchAll(PDO::FETCH_ASSOC);
+            <div class="timeline-scroll p-2" style="max-height: 600px; overflow-y: auto;">
+                <?php
+                $stmtHist = $pdo->prepare("SELECT * FROM historico_atendimentos WHERE procura_id = :pid ORDER BY data_registro DESC");
+                $stmtHist->execute([':pid' => $id]);
+                $historicos = $stmtHist->fetchAll(PDO::FETCH_ASSOC);
 
-        if ($historicos):
-            foreach ($historicos as $h):
-        ?>
-            <div class="card mb-3 border-0 shadow-sm border-start border-4 border-primary">
-                <div class="card-body p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold text-dark">
-                            <i class="bi bi-person-badge me-1"></i> <?= htmlspecialchars($h['usuario_nome'] ?? 'Sistema') ?>
-                        </span>
-                        <div class="text-end">
-                            <span class="badge bg-light text-dark border">
-                                <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($h['data_registro'])) ?>
-                            </span>
-                            <span class="badge bg-light text-dark border">
-                                <i class="bi bi-clock"></i> <?= date('H:i', strtotime($h['data_registro'])) ?>
-                            </span>
+                if ($historicos):
+                    foreach ($historicos as $h):
+                ?>
+                    <div class="card mb-3 border-0 shadow-sm border-start border-4 border-primary">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-dark">
+                                    <i class="bi bi-person-badge me-1"></i> <?= htmlspecialchars($h['usuario_nome'] ?? 'Sistema') ?>
+                                </span>
+                                <div class="text-end">
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($h['data_registro'])) ?>
+                                    </span>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-clock"></i> <?= date('H:i', strtotime($h['data_registro'])) ?>
+                                    </span>
+                                </div>
+                            </div>
+                            <p class="mb-0 text-secondary" style="white-space: pre-wrap;"><?= htmlspecialchars($h['mensagem']) ?></p>
                         </div>
                     </div>
-                    <p class="mb-0 text-secondary" style="white-space: pre-wrap;"><?= htmlspecialchars($h['mensagem']) ?></p>
-                </div>
+                <?php
+                    endforeach;
+                else:
+                    echo '<div class="text-center py-5 text-muted">
+                            <i class="bi bi-chat-left-dots fs-1 d-block mb-2"></i>
+                            Ainda não há registros no prontuário desta paciente.
+                          </div>';
+                endif;
+                ?>
             </div>
-        <?php 
-            endforeach;
-        else:
-            echo '<div class="text-center py-5 text-muted">
-                    <i class="bi bi-chat-left-dots fs-1 d-block mb-2"></i>
-                    Ainda não há registros no prontuário desta paciente.
-                  </div>';
-        endif; 
-        ?>
+        </div>
+
+        <div class="tab-pane fade" id="anexos" role="tabpanel">
+            <h5 class="border-bottom pb-3 mb-4 text-danger"><i class="bi bi-file-earmark-pdf"></i> Gerenciamento de Documentos</h5>
+            
+            <div class="row g-4">
+                <?php 
+                $tipos_docs = [
+                    'Contrato' => 'Contrato Assinado',
+                    'Identidade' => 'RG / CNH',
+                    'Residencia' => 'Comp. de Residência',
+                    'Exames' => 'Exames / Laudos'
+                ];
+
+                foreach($tipos_docs as $chave => $label): 
+                    $stmtAnexo = $pdo->prepare("SELECT * FROM anexos_pacientes WHERE procura_id = :pid AND tipo_documento = :tipo LIMIT 1");
+                    $stmtAnexo->execute([':pid' => $id, ':tipo' => $chave]);
+                    $anexo = $stmtAnexo->fetch(PDO::FETCH_ASSOC);
+                ?>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card h-100 shadow-sm border-<?= $anexo ? 'success' : 'light' ?>">
+                            <div class="card-body text-center d-flex flex-column">
+                                <h6 class="fw-bold mb-3"><?= $label ?></h6>
+                                
+                                <?php if($anexo): ?>
+                                    <div class="my-auto">
+                                        <i class="bi bi-file-check-fill text-success fs-1"></i>
+                                        <p class="small text-muted text-truncate mt-2" title="<?= $anexo['caminho_arquivo'] ?>"><?= $anexo['caminho_arquivo'] ?></p>
+                                    </div>
+                                    <div class="mt-3 d-grid gap-2">
+                                        <a href="uploads/anexos/<?= $anexo['caminho_arquivo'] ?>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Abrir
+                                        </a>
+                                        <button onclick="removerAnexo(<?= $anexo['id'] ?>, '<?= $id ?>')" class="btn btn-sm btn-link text-danger p-0">Excluir</button>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="my-auto">
+                                        <i class="bi bi-cloud-upload text-muted fs-1"></i>
+                                        <p class="small text-muted mt-2">Pendente</p>
+                                    </div>
+                                    <form action="modulos/upload_anexo.php" method="POST" enctype="multipart/form-data" class="mt-3">
+                                        <input type="hidden" name="procura_id" value="<?= $id ?>">
+                                        <input type="hidden" name="tipo_documento" value="<?= $chave ?>">
+                                        <div class="mb-2">
+                                            <input type="file" name="arquivo" class="form-control form-control-sm" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-primary w-100">Anexar</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -177,11 +232,11 @@ function exibir($valor) {
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Atendente / Usuário</label>
-                        <input type="text" name="usuario_nome" class="form-control" required placeholder="Seu nome">
+                        <input type="text" name="usuario_nome" class="form-control" required value="<?= $_SESSION['nome'] ?? '' ?>" placeholder="Seu nome">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Descrição da Interação</label>
-                        <textarea name="mensagem" class="form-control" rows="5" required placeholder="O que foi conversado ou realizado?"></textarea>
+                        <textarea name="mensagem" class="form-control" rows="5" required placeholder="O que foi conversado?"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
@@ -193,11 +248,10 @@ function exibir($valor) {
     </div>
 </div>
 
-
-        <div class="tab-pane fade" id="anexos" role="tabpanel">
-            <h5 class="border-bottom pb-2">Arquivos e Documentos Digitais</h5>
-            <div class="alert alert-info mt-3"><i class="bi bi-info-circle"></i> O módulo de gerenciamento de anexos está pronto para ser integrado.</div>
-        </div>
-
-    </div>
-</div>
+<script>
+function removerAnexo(idAnexo, idPaciente) {
+    if(confirm("Deseja realmente excluir este documento?")) {
+        window.location.href = `modulos/remover_anexo.php?id=${idAnexo}&paciente=${idPaciente}`;
+    }
+}
+</script>
