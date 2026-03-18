@@ -24,12 +24,12 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     <?php endif; ?>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-person-lines-fill"></i> Atendimentos e Procuras</h2>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovo">
-            <i class="bi bi-plus-lg"></i> Novo Registro
-        </button>
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-info-circle text-primary"></i> Central de Informativos</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovo">
+        <i class="bi bi-plus-lg"></i> Novo Informativo
+    </button>
+</div>    
 
     <div class="card p-4 mb-4">
        <form method="GET" action="index.php" class="row g-2">
