@@ -1,42 +1,37 @@
 <?php
-// Habilita exibição de erros para debug
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
-include 'conexao.php';
+// 1. Ajuste de caminhos para quem está dentro da pasta /modulos
+include '../conexao.php';
 
 $id_procura = isset($_GET['id']) ? $_GET['id'] : 0;
 
-// 1. Busca dados da paciente
+// Busca dados da paciente
 $stmt = $pdo->prepare("SELECT * FROM procuras WHERE id = :id");
 $stmt->execute([':id' => $id_procura]);
 $p = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$p) {
-    die("Erro: Paciente ID $id_procura não encontrada no banco de dados.");
+    die("Erro: Paciente ID $id_procura não encontrada.");
 }
 
-// 2. Definição da função de tratamento
 function campo($valor) {
     return !empty($valor) ? $valor : "____________________";
 }
 
-// 3. Carregamento do Template
-$caminho_template = 'templates/contrato_nascer.html';
+// 2. Caminho do template subindo um nível
+$caminho_template = '../templates/contrato_nascer.html';
 
 if (file_exists($caminho_template)) {
     $texto_padrao = file_get_contents($caminho_template);
 } else {
-    die("Erro Crítico: Modelo de contrato não encontrado.");
+    die("Erro Crítico: Modelo de contrato não encontrado em $caminho_template");
 }
 
-// 4. Lógica de substituição
+// Substituição das variáveis do template
 $texto_final = str_replace(
     ['{{NOME}}', '{{NACIONALIDADE}}', '{{PROFISSAO}}', '{{ESTADO_CIVIL}}', '{{CPF}}', '{{RG}}', '{{ENDERECO}}', '{{SEMANAS}}'],
     [
         campo($p['nome_paciente']),
-        campo($p['nacionalidade']),
+        campo($p['nacionalidade'] ?? ''),
         campo($p['profissao']),
         campo($p['estado_civil']),
         campo($p['cpf']),
@@ -57,18 +52,14 @@ $texto_final = str_replace(
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
     <style>
-        /* Estilos da Tela */
         body { display: flex; background-color: #f4f7f6; min-height: 100vh; margin:0; }
         .sidebar { width: 250px; background: #2c3e50; color: white; position: fixed; height: 100%; }
         .sidebar a { color: #bdc3c7; text-decoration: none; padding: 15px 20px; display: block; }
         .content { flex: 1; margin-left: 250px; padding: 30px; width: calc(100% - 250px); }
         .ck-editor__editable { min-height: 600px; background: white !important; font-family: "Times New Roman", Times, serif; }
 
-        /* MÁGICA DA IMPRESSÃO */
         @media print {
-            .sidebar, .btn, .form-label, .row.g-3, h2, hr, .card-header {
-                display: none !important;
-            }
+            .sidebar, .btn, .form-label, .row.g-3, h2, hr, .card-header { display: none !important; }
             body { background-color: white !important; }
             .content { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
             .card { border: none !important; box-shadow: none !important; }
@@ -82,7 +73,7 @@ $texto_final = str_replace(
 <div class="sidebar shadow d-print-none">
     <div class="p-4 text-center"><h4>HMDL</h4></div>
     <hr>
-    <a href="detalhes_procura.php?id=<?= $id_procura ?>"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <a href="../index.php?p=detalhes_procura&id=<?= $id_procura ?>"><i class="bi bi-arrow-left"></i> Voltar</a>
 </div>
 
 <div class="content">
@@ -116,7 +107,6 @@ $texto_final = str_replace(
         </form>
     </div>
 </div>
-
 <script>
     ClassicEditor.create(document.querySelector('#editor')).catch(error => { console.error(error); });
 </script>

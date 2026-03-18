@@ -42,7 +42,7 @@ $historicos = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
             <button class="btn btn-warning btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalEditar">
                 <i class="bi bi-pencil-square"></i> Editar Informações
             </button>
-            <a href="gerar_contrato.php?id=<?= $p['id'] ?>" class="btn btn-success btn-sm fw-bold shadow-sm">
+            <a href="modulos/gerar_contrato.php?id=<?= $p['id'] ?>" class="btn btn-success btn-sm fw-bold shadow-sm">
                 <i class="bi bi-file-earmark-check"></i> Fechar Contrato
             </a>
         </div>
