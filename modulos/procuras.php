@@ -1,7 +1,4 @@
 <?php
-// Não incluímos conexao.php aqui se o index.php já o incluiu no topo.
-// Caso o index não inclua, use: include '../conexao.php';
-
 // Lógica de Busca
 $busca = isset($_GET['busca']) ? $_GET['busca'] : '';
 $sql = "SELECT * FROM procuras WHERE nome_paciente LIKE :busca OR telefone LIKE :busca ORDER BY data_registro DESC";
@@ -14,6 +11,8 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
     .card { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); }
     .modal-dialog-scrollable .modal-content { max-height: 95vh; }
     .modal-body { overflow-y: auto !important; padding: 20px; }
+    /* Realce para o campo preenchido automaticamente via Agenda */
+    .field-highlight { background-color: #fff3cd !important; border-color: #ffc107 !important; font-weight: bold; }
 </style>
 
 <div class="container-fluid">
@@ -34,7 +33,7 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <div class="card p-4 mb-4">
        <form method="GET" action="index.php" class="row g-2">
-            <input type="hidden" name="p" value="procuras"> 
+            <input type="hidden" name="p" value="procuras">
             <div class="col-md-10">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar por nome ou telefone..." value="<?= htmlspecialchars($busca) ?>">
             </div>
@@ -49,7 +48,7 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Data</th>
+                        <th>Data Registro</th>
                         <th>Paciente</th>
                         <th>Contato</th>
                         <th>Status</th>
@@ -60,19 +59,34 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <?php foreach ($resultados as $row): ?>
                     <tr>
                         <td><?= date('d/m/Y', strtotime($row['data_registro'])) ?></td>
-                        <td><strong><?= $row['nome_paciente'] ?></strong></td>
-                        <td><?= $row['telefone'] ?></td>
+                        <td><strong><?= htmlspecialchars($row['nome_paciente']) ?></strong></td>
+                        <td><?= htmlspecialchars($row['telefone']) ?></td>
                         <td>
                             <?php $cor = ($row['status_negocio'] == 'Fechado') ? 'success' : (($row['status_negocio'] == 'Perdido') ? 'danger' : 'warning text-dark'); ?>
                             <span class="badge bg-<?= $cor ?>"><?= $row['status_negocio'] ?></span>
                         </td>
                         <td class="text-center">
-                          <a href="index.php?p=detalhes_procura&id=<?= $row['id'] ?>" class="btn btn-sm btn-outline-info">
-                            <i class="bi bi-eye"></i> Detalhes
-                          </a>
+                            <?php 
+                            // FLUXO DE AGENDAMENTO RÁPIDO (Vindo da Agenda)
+                            if (isset($_GET['acao']) && $_GET['acao'] == 'agendar' && isset($_GET['data'])): 
+                                $dataAgendar = $_GET['data'];
+                            ?>
+                                <a href="modulos/agendar_rapido.php?id=<?= $row['id'] ?>&data=<?= $dataAgendar ?>" class="btn btn-sm btn-success fw-bold shadow-sm">
+                                    <i class="bi bi-calendar-plus"></i> Confirmar para <?= date('d/m', strtotime($dataAgendar)) ?>
+                                </a>
+                            <?php else: ?>
+                                <a href="index.php?p=detalhes_procura&id=<?= $row['id'] ?>" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> Detalhes
+                                </a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>
+                    <?php if (empty($resultados)): ?>
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">Nenhum registro encontrado.</td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -186,7 +200,9 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
         if(field) {
             field.addEventListener('input', (e) => {
                 let x = e.target.value.replace(/\D/g, '').match(regex);
-                e.target.value = !x[2] ? x[1] : pattern(x);
+                if (x) {
+                    e.target.value = !x[2] ? x[1] : pattern(x);
+                }
             });
         }
     };
@@ -194,3 +210,22 @@ $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
     aplicarMascaraLocal('tel_mask', /(\d{0,2})(\d{0,5})(\d{0,4})/, x => `(${x[1]}) ${x[2]}${x[3] ? '-' + x[3] : ''}`);
     aplicarMascaraLocal('cpf_mask', /(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})/, x => x[1] + (x[2] ? '.' + x[2] : '') + (x[3] ? '.' + x[3] : '') + (x[4] ? '-' + x[4] : ''));
 </script>
+
+<?php if (isset($_GET['acao']) && $_GET['acao'] == 'novo' && isset($_GET['data'])): ?>
+<script>
+    window.addEventListener('load', function() {
+        var modalElem = document.getElementById('modalNovo');
+        if (modalElem) {
+            var modalCadastro = new bootstrap.Modal(modalElem);
+            modalCadastro.show();
+
+            const dataVinda = "<?= $_GET['data'] ?>";
+            const campoData = document.querySelector('input[name="data_retorno"]');
+            if (campoData) {
+                campoData.value = dataVinda;
+                campoData.classList.add('field-highlight');
+            }
+        }
+    });
+</script>
+<?php endif; ?>
