@@ -1,3 +1,17 @@
+# --- SEGURANÇA ---
+# Ignorar as credenciais do banco de dados da HMDL
 conexao.php
-*.log
+
+# Ignorar arquivos enviados por usuários (Documentos de Pacientes)
+uploads/*
+# Mas manter a pasta uploads no Git (vazia) usando um arquivo .gitkeep
+!uploads/.gitkeep
+
+# --- SCRIPTS LOCAIS ---
+salvargit
+
+# --- SISTEMA ---
 .DS_Store
+Thumbs.db
+*.log
+error_log
